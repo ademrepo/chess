@@ -1,8 +1,4 @@
-# Objective 1: Knight's Tour solved by plain backtracking (pseudo-code of the statement).
-
 from knight_csp import Knight
-
-
 def backtracking(knight):
 
     if len(knight.assignment) == 64:

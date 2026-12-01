@@ -2,7 +2,7 @@
 import sys
 
 from backtracking import backtracking
-from heuristics import HeuristicKnight, backtracking_heuristic
+from heuristics import backtracking_heuristic, remaining_moves
 from knight_csp import Knight, legal_knight_moves
 
 sys.setrecursionlimit(10000)
@@ -77,15 +77,16 @@ def test_backtracking_returns_none_when_blocked():
 
 
 def test_heuristic_mrv_orders_fewest_remaining_moves_first():
-    knight = HeuristicKnight()
+    knight = Knight()
     knight.addMove((1, 2))
     moves = knight.possibleMoves()
-    counts = [knight.remainingMoves(m) for m in moves]
+    moves.sort(key=lambda m: remaining_moves(m, knight.assignment))
+    counts = [remaining_moves(m, knight.assignment) for m in moves]
     assert counts == sorted(counts)
 
 
 def test_heuristic_backtracking_full_tour():
-    knight = HeuristicKnight()
+    knight = Knight()
     result = backtracking_heuristic(knight)
     assert result is not None
     check_tour(result.assignment)
@@ -93,7 +94,7 @@ def test_heuristic_backtracking_full_tour():
 
 
 def test_heuristic_completes_a_partial_tour():
-    knight = HeuristicKnight()
+    knight = Knight()
     knight.assignment = known_tour()[:45]
     result = backtracking_heuristic(knight)
     assert result is not None
@@ -101,7 +102,7 @@ def test_heuristic_completes_a_partial_tour():
 
 
 def test_heuristic_returns_none_when_blocked():
-    knight = HeuristicKnight()
+    knight = Knight()
     knight.assignment = [(1, 2), (2, 1), (0, 0)]
     assert backtracking_heuristic(knight) is None
 

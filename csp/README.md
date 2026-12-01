@@ -34,7 +34,7 @@ Une position est `(ligne, colonne)` comme dans l'énoncé ; `(0,0)` est la case 
 ```
 knight_csp.py         classe Knight (+ compteur nodes = coups essayés)
 backtracking.py       la fonction backtracking(knight) du PDF (objectif 1)
-heuristics.py         classe HeuristicKnight (MRV dans possibleMoves) + backtracking_heuristic (objectif 2)
+heuristics.py         backtracking_heuristic(knight) avec MRV (objectif 2)
 main_backtracking.py  lanceur terminal objectif 1
 main_heuristics.py    lanceur terminal objectif 2
 benchmark_csp.py      comparaison objectif 1 vs objectif 2

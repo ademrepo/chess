@@ -1,31 +1,10 @@
-# Knight's Tour as a CSP (Project 3, Dr. Meriem SEBAI, USTHB).
-#
-# Formulation of the statement:
-#   Variables    X0, X1, ..., X63   Xk = board position of the knight after the k-th move
-#   Domains      D(X0) = {(0, 0)}
-#                D(Xk) = unvisited squares reachable by a knight move from X(k-1)   (k > 0)
-#   Constraints  1. Knight move     Xk in LegalKnightMoves(X(k-1))
-#                2. All-different   Xi != Xj for all i != j
-#                3. Board boundaries 0 <= row < 8 and 0 <= col < 8
-#
-# A position is (i, j) = (row, col), as in the statement; (0, 0) is the top-left square.
-
 BOARD_SIZE = 8
 NB_SQUARES = BOARD_SIZE * BOARD_SIZE     # 64 variables X0 ... X63
 START = (0, 0)                           # X0
-
-# The 8 knight moves (di, dj) of Figure 1 of the statement: two squares in one direction,
-# then one square to the left or to the right.
-#
-# The ORDER of this list is the order in which backtracking tries the moves. Plain backtracking
-# is blind, so this order decides if the tour is found in 0.3 s or never (most of the orders
-# tried did not finish in 1 million nodes). This one finds the tour after about 35 000 nodes.
 KNIGHT_MOVES = [
     (-1, 2), (1, 2), (2, 1), (2, -1),
     (-2, -1), (-2, 1), (-1, -2), (1, -2),
 ]
-
-
 def legal_knight_moves(position):
     # LegalKnightMoves(X): the squares a knight can jump to from X (constraints 1 and 3).
     i, j = position
@@ -35,7 +14,6 @@ def legal_knight_moves(position):
         if 0 <= target[0] < BOARD_SIZE and 0 <= target[1] < BOARD_SIZE:
             moves.append(target)
     return moves
-
 
 class Knight:
     def __init__(self):

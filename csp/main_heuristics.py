@@ -4,14 +4,15 @@
 import sys
 import time
 
-from heuristics import HeuristicKnight, backtracking_heuristic
+from heuristics import backtracking_heuristic
+from knight_csp import Knight
 from main_backtracking import print_tour
 
 sys.setrecursionlimit(10000)
 
 
 if __name__ == "__main__":
-    knight = HeuristicKnight()
+    knight = Knight()
     start = time.perf_counter()
     result = backtracking_heuristic(knight)
     elapsed = time.perf_counter() - start

@@ -18,7 +18,7 @@ Légende : `[x]` fait · `[ ]` à faire
 - [x] Visualisation façon Figure 2 : échiquier, cavalier, cases numérotées, impasses et retours en arrière
 
 ## 2. Objectif 2 — Backtracking + heuristique CSP — FAIT
-Implémenté dans `csp/heuristics.py` en gardant la même structure que `Knight` et `backtracking()` :
+Implémenté dans `csp/heuristics.py` avec une deuxième fonction `backtracking_heuristic(knight)` :
 - [x] MRV (section 3.3.2.1 : choisir d'abord le coup qui laisse le moins de coups légaux au coup suivant)
 - [x] `csp/heuristics.py`, tests (`csp/test_csp.py`), `csp/main_heuristics.py`, `csp/benchmark_csp.py`
 - [x] Boutons « Solve with CSP (Backtracking) » et « Solve with CSP (Heuristics) » dans l'écran Play (`gui/game_screen.py`)

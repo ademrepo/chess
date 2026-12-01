@@ -5,7 +5,7 @@ import sys
 import time
 
 from backtracking import backtracking
-from heuristics import HeuristicKnight, backtracking_heuristic
+from heuristics import backtracking_heuristic
 from knight_csp import Knight
 
 sys.setrecursionlimit(10000)
@@ -17,7 +17,7 @@ def run_benchmark():
     res_plain = backtracking(plain)
     dt_plain = time.perf_counter() - t0
 
-    heur = HeuristicKnight()
+    heur = Knight()
     t0 = time.perf_counter()
     res_heur = backtracking_heuristic(heur)
     dt_heur = time.perf_counter() - t0
