@@ -9,17 +9,17 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "csp"))
 sys.setrecursionlimit(max(sys.getrecursionlimit(), 2000))
 
-from backtracking import backtracking      # noqa: E402  (csp/backtracking.py)
-from knight_csp import Knight              # noqa: E402  (csp/knight_csp.py)
+from backtracking import backtracking                  # noqa: E402  (csp/backtracking.py)
+from heuristics import HeuristicKnight, backtracking_heuristic  # noqa: E402  (csp/heuristics.py)
+from knight_csp import Knight                          # noqa: E402  (csp/knight_csp.py)
 
 
 class Cancelled(Exception):
     pass
 
 
-class WatchedKnight(Knight):
-    # Same knight, but it reports its progress and can be stopped; backtracking() itself is
-    # not modified.
+class _WatchedMixin:
+    # Reports search progress and supports cancellation without modifying the solvers.
     def __init__(self, job):
         super().__init__()
         self.job = job
@@ -39,11 +39,20 @@ class WatchedKnight(Knight):
             self.job.events.append((False, move))
 
 
+class WatchedKnight(_WatchedMixin, Knight):
+    pass
+
+
+class WatchedHeuristicKnight(_WatchedMixin, HeuristicKnight):
+    pass
+
+
 class CSPJob(threading.Thread):
-    def __init__(self, record=False):
+    def __init__(self, record=False, heuristics=False):
         super().__init__(daemon=True)
         # record=True keeps every addMove / removeMove of the search, (True, square) or
         # (False, square), in (row, column): the "CSP search" screen plays them back.
+        self.heuristics = heuristics
         self.events = [] if record else None
         self.stop_event = threading.Event()
         self.done = False
@@ -57,9 +66,14 @@ class CSPJob(threading.Thread):
 
     def run(self):
         start = time.perf_counter()
-        knight = WatchedKnight(self)
+        if self.heuristics:
+            knight = WatchedHeuristicKnight(self)
+            solver = backtracking_heuristic
+        else:
+            knight = WatchedKnight(self)
+            solver = backtracking
         try:
-            found = backtracking(knight) is not None
+            found = solver(knight) is not None
         except Cancelled:
             found = False
         self.duration = time.perf_counter() - start

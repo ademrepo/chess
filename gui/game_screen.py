@@ -53,13 +53,15 @@ class GameScreen:
                              theme.BTN_PRIMARY, 19)
         self.csp_btn = Button((x, 346, w, 50), "Solve with CSP (Backtracking)", self.toggle_csp,
                               theme.BTN_PRIMARY, 19)
-        self.speed_btn = Button((x + w - 120, 420, 120, 34), "1x", self.cycle_speed, size=16)
-        self.path_btn = Button((x, 478, half, 40), "Path: on", self.toggle_path, size=16)
-        self.menu_btn = Button((x + half + 10, 478, half, 40), "Menu", self.go_menu, size=16)
+        self.csp_heur_btn = Button((x, 408, w, 50), "Solve with CSP (Heuristics)",
+                                   self.toggle_csp_heuristics, theme.BTN_PRIMARY, 19)
+        self.speed_btn = Button((x + w - 120, 476, 120, 34), "1x", self.cycle_speed, size=16)
+        self.path_btn = Button((x, 532, half, 40), "Path: on", self.toggle_path, size=16)
+        self.menu_btn = Button((x + half + 10, 532, half, 40), "Menu", self.go_menu, size=16)
         self.ov_buttons = [Button((0, 0, 170, 46), "", lambda: None, theme.BTN_PRIMARY),
                            Button((0, 0, 170, 46), "", lambda: None)]
-        self.buttons = [self.undo_btn, self.reset_btn, self.ga_btn, self.csp_btn, self.speed_btn,
-                        self.path_btn, self.menu_btn]
+        self.buttons = [self.undo_btn, self.reset_btn, self.ga_btn, self.csp_btn, self.csp_heur_btn,
+                        self.speed_btn, self.path_btn, self.menu_btn]
 
     # ------------------------------------------------------------------ state
     @property
@@ -108,7 +110,7 @@ class GameScreen:
         self.last_run = None
         self.message = ""
 
-    def toggle_ga(self):
+    def _toggle_solver(self, algo, message, make_job):
         if self.running:
             self.job.cancel()
             return
@@ -117,25 +119,20 @@ class GameScreen:
         self.game.reset()
         self.anim = None
         self.last_run = None
-        self.last_algo = "ga"
-        self.job = GAJob(*self.app.job_settings())
+        self.last_algo = algo
+        self.job = make_job()
         self.job.start()
-        self.message = "Solving..."
+        self.message = message
+
+    def toggle_ga(self):
+        self._toggle_solver("ga", "Solving...", lambda: GAJob(*self.app.job_settings()))
 
     def toggle_csp(self):
-        # Same as toggle_ga, but the path comes from the CSP backtracking (project 3).
-        if self.running:
-            self.job.cancel()
-            return
-        if self.busy:
-            return
-        self.game.reset()
-        self.anim = None
-        self.last_run = None
-        self.last_algo = "csp"
-        self.job = CSPJob()
-        self.job.start()
-        self.message = "Backtracking..."
+        self._toggle_solver("csp", "Backtracking...", lambda: CSPJob(heuristics=False))
+
+    def toggle_csp_heuristics(self):
+        self._toggle_solver("csp_heuristics", "Solving with CSP heuristics...",
+                            lambda: CSPJob(heuristics=True))
 
     def cycle_speed(self):
         self.speed_i = (self.speed_i + 1) % len(SPEEDS)
@@ -206,19 +203,18 @@ class GameScreen:
                 self.queue.clear()
 
         busy = self.busy
-        ga_running = self.running and self.last_algo == "ga"
-        csp_running = self.running and self.last_algo == "csp"
-        ga_active = busy and self.last_algo == "ga"       # calculating or replaying its tour
-        csp_active = busy and self.last_algo == "csp"
         self.undo_btn.enabled = not busy and self.game.visited_count > 1
-        self.ga_btn.label = "Cancel" if ga_running else "Solve with Genetic Algorithm"
-        self.ga_btn.style = theme.BTN_DANGER if ga_running else theme.BTN_PRIMARY
-        self.ga_btn.selected = ga_active                  # the running one stays lit, with a border
-        self.ga_btn.enabled = not csp_active              # the other one is greyed out
-        self.csp_btn.label = "Cancel" if csp_running else "Solve with CSP (Backtracking)"
-        self.csp_btn.style = theme.BTN_DANGER if csp_running else theme.BTN_PRIMARY
-        self.csp_btn.selected = csp_active
-        self.csp_btn.enabled = not ga_active
+        for algo, btn, default_label in (
+            ("ga", self.ga_btn, "Solve with Genetic Algorithm"),
+            ("csp", self.csp_btn, "Solve with CSP (Backtracking)"),
+            ("csp_heuristics", self.csp_heur_btn, "Solve with CSP (Heuristics)"),
+        ):
+            is_running = self.running and self.last_algo == algo
+            is_active = busy and self.last_algo == algo
+            btn.label = "Cancel" if is_running else default_label
+            btn.style = theme.BTN_DANGER if is_running else theme.BTN_PRIMARY
+            btn.selected = is_active
+            btn.enabled = not busy or is_active
         self.speed_btn.label = "%dx" % SPEEDS[self.speed_i]
         self.path_btn.label = "Path: on" if self.show_path else "Path: off"
 
@@ -303,7 +299,7 @@ class GameScreen:
         if self.message:
             theme.draw_text(surface, self.message, 14, theme.MUTED, (x + 16, 182))
 
-        theme.draw_text(surface, "Replay speed", 16, theme.MUTED, (x, 427))
+        theme.draw_text(surface, "Replay speed", 16, theme.MUTED, (x, 483))
         for button in self.buttons:
             button.draw(surface, mouse)
 
@@ -322,6 +318,8 @@ class GameScreen:
             if self.last_run and self.last_run[0]:
                 if self.last_algo == "csp":
                     sub = "Found by backtracking (%d moves tried)" % self.last_run[1]
+                elif self.last_algo == "csp_heuristics":
+                    sub = "Found by CSP heuristics (%d moves tried)" % self.last_run[1]
                 else:
                     sub = "Found in %d generations" % self.last_run[1]
             first = ("New game", self.reset)

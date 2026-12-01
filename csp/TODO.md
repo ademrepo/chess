@@ -17,15 +17,11 @@ Légende : `[x]` fait · `[ ]` à faire
 - [x] Compteur de coups essayés (`Knight.nodes`), affiché dans l'interface
 - [x] Visualisation façon Figure 2 : échiquier, cavalier, cases numérotées, impasses et retours en arrière
 
-## 2. Objectif 2 — Backtracking + heuristiques CSP — À FAIRE (pas dans cette version)
-Le PDF ne précise pas lesquelles. Idée : garder le même `backtracking()` du PDF et mettre les
-heuristiques dans le `Knight` (`possibleMoves` ordonne, `consistent` détecte les impasses).
-- [ ] MRV (moins de coups restants d'abord, règle de Warnsdorff)
-- [ ] Degree heuristic (départage des égalités MRV)
-- [ ] Forward checking (case non visitée sans voisin libre = coup refusé)
-- [ ] (option) LCV, AC-3
-- [ ] `csp/heuristics.py`, tests, `csp/benchmark.py` (coups essayés et temps : simple vs heuristiques)
-- [ ] Choix « simple / avec heuristiques » dans l'interface (colonne « Project 3 » du menu)
+## 2. Objectif 2 — Backtracking + heuristique CSP — FAIT
+Implémenté dans `csp/heuristics.py` en gardant la même structure que `Knight` et `backtracking()` :
+- [x] MRV (section 3.3.2.1 : choisir d'abord le coup qui laisse le moins de coups légaux au coup suivant)
+- [x] `csp/heuristics.py`, tests (`csp/test_csp.py`), `csp/main_heuristics.py`, `csp/benchmark_csp.py`
+- [x] Boutons « Solve with CSP (Backtracking) » et « Solve with CSP (Heuristics) » dans l'écran Play (`gui/game_screen.py`)
 
 ## 3. Interface — fait
 Le projet avait déjà un échiquier et deux écrans (jeu + chat) : réutilisés, avec deux styles.
